@@ -124,13 +124,16 @@ CLine38:      PgUp PgDn LT1(BS) LT1(Ent) LT2(Tab) | LT3(Tab) IME_S          LT2(
 Layer 3 の空き (`KC_NO`) の位置に、CLine38 で必要なキーを追加しています。
 
 ```
-BT0      BT1     BT2   BT3   BT4      | BT消去  F7   F8   F9   BOOT(右)
+BT0      BT1     BT2   BT3   BT4      | Unlock  F7   F8   F9   BOOT(右)
 -        ←       ↑     →     |        | +       F4   F5   F6   *
-BOOT(左) Unlock  ↓     -     _        | -       F1   F2   F3   /
+BOOT(左) BT消去  ↓     -     _        | -       F1   F2   F3   /
          -       -     -     LClick RClick | =    F10            .
 ```
 
 (マウス移動キー `KC_MS_*` は `&mmv`、`KC_BTN1/2` は `&mkp` に変換)
+
+DYA Studio / ZMK Studio のアンロックは、右手だけで操作できるように右側に置いています
+(右親指の `LT3(Tab)` を長押ししながら、右手上段の一番内側のキー = Base の `B`)。
 
 ### CLine38_R.overlay の変更点
 
