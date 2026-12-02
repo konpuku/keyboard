@@ -87,7 +87,7 @@
 
 // bancouver40 port: auto mouse layer.
 // While the trackball moves, MOUSE layer (5) is turned on temporarily
-// (mouse buttons on J / K / L, hold "/" to scroll).
+// (mouse buttons on H / E / I, hold "/" to scroll).
 // Can be changed / disabled at runtime from DYA Studio.
 &mouse_runtime_input_processor {
     temp-layer-enabled;
