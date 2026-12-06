@@ -447,16 +447,33 @@
             layers = <BASE>;
         };
 
-        /* #6  IME Space + LT1(Enter) -> LANG1 (かな) */
+        /* #6  LT1(Enter) + IME Space -> LANG1 (かな) */
         combo_lang1 {
             bindings = <&kp LANG1>;
-            key-positions = <33 36>;
+            key-positions = <32 36>;
             timeout-ms = <COMBO_TERM>;
+            layers = <BASE>;
+        };
+
+        /* #6 (added)  LT2(Tab) + IME Space -> LANG1 (かな)
+         * Shorter timeout: these two thumb keys are often pressed in a row. */
+        combo_lang1_tab {
+            bindings = <&kp LANG1>;
+            key-positions = <33 36>;
+            timeout-ms = <30>;
             layers = <BASE>;
         };
 
         /* #7  LT2(Tab) + LT3(Tab) -> LANG2 (英数) */
         combo_lang2 {
+            bindings = <&kp LANG2>;
+            key-positions = <33 35>;
+            timeout-ms = <COMBO_TERM>;
+            layers = <BASE>;
+        };
+
+        /* #7 (added)  Mouse layer key + LT3(Tab) -> LANG2 (英数) */
+        combo_lang2_mouse {
             bindings = <&kp LANG2>;
             key-positions = <34 35>;
             timeout-ms = <COMBO_TERM>;
@@ -468,15 +485,17 @@
         compatible = "zmk,keymap";
 
         /* Vial layer 0
-         * bottom row: PGUP PGDN LT1(BSPC) LT1(ENT) LT2(TAB) | LT3(TAB) USER01 LT2(F2) [PGUP M0]
-         * (PGUP is also on the left, M0 is also the I+O combo) */
+         * bottom row (Vial): PGUP PGDN LT1(BSPC) LT1(ENT) LT2(TAB) | LT3(TAB) USER01 LT2(F2) [PGUP M0]
+         * CLine38 left thumbs rearranged:
+         *   30 PGUP / 31 LT3(BSPC) / 32 LT1(ENT) / 33 LT2(TAB) / 34 MO(MOUSE)
+         * (M0 is also the I+O combo) */
         base_layer {
             display-name = "Base";
             bindings = <
 &kp Q        &kp P        &kp R          &kp D          &kp C                                     &kp B        &kp K        &kp U         &kp Y        &kp X
 &mt LGUI A   &mt LALT T   &mt LCTRL N    &mt LSHFT S    &mt LGUI W                                &mt RGUI M   &mt RSHFT H  &mt RCTRL E   &mt RALT I   &mt RGUI O
 &ko_comma    &ko_dot      &kp L          &kp G          &kp J                                     &kp F        &kp V        &ko_at        &kp Z        &ko_slash
-             &kp PG_UP    &kp PG_DN      &lt L1 BSPC    &lt L1 RET     &lt_tab L2 0  &lt_tab L3 0  &ime_space 0 0                          &lt L2 F2
+             &kp PG_UP    &lt L3 BSPC    &lt L1 RET     &lt_tab L2 0   &mo MOUSE     &lt_tab L3 0  &ime_space 0 0                          &lt L2 F2
             >;
         };
 
@@ -531,7 +550,8 @@
         };
 
         /* CLine38 trackball: activated automatically while the ball moves
-         * (temp-layer of mouse_runtime_input_processor, see CLine38_R.overlay).
+         * (temp-layer of mouse_runtime_input_processor, see CLine38_R.overlay),
+         * or while the left thumb key 34 (MO(MOUSE)) is held.
          *   H / E / I = left / middle / right click, V / @ = back / forward,
          *   hold "/" to scroll. */
         mouse_layer {
