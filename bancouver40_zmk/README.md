@@ -76,8 +76,10 @@ ZMK 版も同じ動作にしています。`@` を出したい場合は `&kp LBK
 | 3 | Q + X | Esc |
 | 4 | T + I | Tab (Key Override #5 も効く) |
 | 5 | P + Y | Delete |
-| 6 | IME Space + Enter(LT1) | LANG1 (かな) |
-| 7 | Tab(LT2) + Tab(LT3) | LANG2 (英数) |
+| 6 | Enter(LT1) + IME Space (32 + 36) | LANG1 (かな) |
+| 6 (追加) | Tab(LT2) + IME Space (33 + 36) | LANG1 (かな)。**このコンボだけ判定 30ms** |
+| 7 | Tab(LT2) + Tab(LT3) (33 + 35) | LANG2 (英数) |
+| 7 (追加) | Mouse(34) + Tab(LT3) (34 + 35) | LANG2 (英数) |
 
 QMK のコンボは「キーコード」で判定するので、実際には Base レイヤーでしか発動しません。ZMK 版も `layers = <BASE>` にしています。
 
@@ -102,9 +104,13 @@ QMK の Key Override はキーコードを見て全キーに効きますが、mo
 
 ```
 Vial 最下段:  PgUp PgDn LT1(BS) LT1(Ent) LT2(Tab) | LT3(Tab) IME_S LT2(F2) PgUp M0
-CLine38:      PgUp PgDn LT1(BS) LT1(Ent) LT2(Tab) | LT3(Tab) IME_S          LT2(F2)
-              (30   31    32      33       34)       (35      36)            (37)
+CLine38:      PgUp LT3(BS) LT1(Ent) LT2(Tab) MO(Mouse) | LT3(Tab) IME_S          LT2(F2)
+              (30    31      32       33       34)        (35      36)            (37)
 ```
+
+- 左親指は CLine38 用に並べ替えています (`LT3(BS)` / `LT1(Ent)` / `LT2(Tab)` / Mouse レイヤーの長押しキー)
+- 34 の「LT5(空き)」は、タップ時の出力がないので `&mo MOUSE` (押している間だけ Mouse レイヤー) にしています。タップ判定の待ちがないぶん、`&lt` より反応が速くなります
+- `PgDn` はどのレイヤーにもなくなりました
 
 - 右下の `PgUp` (左にもある) と `M0` (コンボ I+O でも出せる) を削除しました
 - 他のレイヤーも同じ位置関係で、右下 2 キーを削除しています。Layer 3 の `RSFT(KC_MINUS)` (`=`) と `RSFT(KC_SCOLON)` (`+`) が対象ですが、同じ文字が Layer 3 の右側内側の列にもあります
@@ -118,19 +124,22 @@ CLine38:      PgUp PgDn LT1(BS) LT1(Ent) LT2(Tab) | LT3(Tab) IME_S          LT2(
 | 2 | Layer 2 | Vial layer 2 (記号) |
 | 3 | Layer 3 | Vial layer 3 (F キー / マウス) + CLine38 用のシステムキー |
 | 4 | Layer 4 | Vial layer 4 (空き。Studio で自由に編集可) |
-| 5 | Mouse | トラックボールを動かすと自動で ON (H/E/I = 左/中/右クリック、V/@ = 戻る/進む、`/` 長押しでスクロール) |
+| 5 | Mouse | トラックボールを動かすと自動で ON。左親指 34 の長押しでも ON (H/E/I = 左/中/右クリック、V/@ = 戻る/進む、`/` 長押しでスクロール) |
 | 6 | Scroll | この間トラックボールがスクロールになる |
 
 Layer 3 の空き (`KC_NO`) の位置に、CLine38 で必要なキーを追加しています。
 
 ```
-BT0      BT1     BT2   BT3   BT4      | BT消去  F7   F8   F9   BOOT(右)
+BT0      BT1     BT2   BT3   BT4      | Unlock  F7   F8   F9   BOOT(右)
 -        ←       ↑     →     |        | +       F4   F5   F6   *
-BOOT(左) Unlock  ↓     -     _        | -       F1   F2   F3   /
+BOOT(左) BT消去  ↓     -     _        | -       F1   F2   F3   /
          -       -     -     LClick RClick | =    F10            .
 ```
 
 (マウス移動キー `KC_MS_*` は `&mmv`、`KC_BTN1/2` は `&mkp` に変換)
+
+DYA Studio / ZMK Studio のアンロックは、右手だけで操作できるように右側に置いています
+(右親指の `LT3(Tab)` を長押ししながら、右手上段の一番内側のキー = Base の `B`)。
 
 ### CLine38_R.overlay の変更点
 
@@ -153,8 +162,13 @@ BOOT(左) Unlock  ↓     -     _        | -       F1   F2   F3   /
 | R の直後 (10ms) に N を 300ms 押す | `n` (Flow Tap) |
 | Q + X 同時押し | Esc |
 | I + O 同時押し | Shift+8, Shift+9, 半角/全角 ×2, ← |
-| `LT1(BS)` 長押し + Q 位置 | Alt+A, C (M15) |
-| IME Space + `LT1(Ent)` 同時押し | LANG1 |
+| `LT1(Ent)` 長押し + Q 位置 | Alt+A, C (M15) |
+| `LT1(Ent)` + IME Space 同時押し (40ms 差) | LANG1 |
+| `LT2(Tab)` + IME Space 同時押し (20ms 差) | LANG1 |
+| `LT2(Tab)` → 40ms 後に IME Space | Tab, Space (30ms を超えたのでコンボにならない) |
+| `LT2(Tab)` + `LT3(Tab)` / Mouse + `LT3(Tab)` 同時押し | LANG2 |
+| `LT3(BS)` タップ / `LT3(BS)` 長押し + 33 | Backspace / 左クリック (Layer 3) |
+| Mouse(34) 長押し + H | 左クリック |
 | IME Space 単押し | Space |
 | IME Space を押したまま R | LANG1 → R → (離す) LANG2 |
 | TD2 タップ | `o` |
